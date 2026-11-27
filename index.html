@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAX EDUCATION — Qabul boshlash</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#021430;
+    --panel:#071a3a;
+    --muted:#cfe3ff;
+    --accent:#FFD24D;
+    --accent-2:#f7c400;
+    --glass:rgba(255,255,255,0.03);
+    --radius:14px;
+    --maxw:1100px;
+    --transition:180ms cubic-bezier(.2,.9,.3,1);
+    --success:#b9e986;
+    --error:#ff9a9a;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg,var(--bg) 0%, #052248 100%);
+    color:var(--muted);
+    -webkit-font-smoothing:antialiased;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    min-height:100vh;
+    padding:calc(18px + env(safe-area-inset-top, 0px)) 18px calc(18px + env(safe-area-inset-bottom, 0px));
+    overflow-y:auto;
+  }
+
+  .card{
+    width:100%;
+    max-width:var(--maxw);
+    display:grid;
+    grid-template-columns: 1fr 540px;
+    gap:28px;
+    align-items:stretch;
+    margin-top:12px;
+  }
+
+  .brand-panel, .form-panel{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:var(--radius);
+    border:1px solid rgba(255,255,255,0.04);
+    box-shadow:0 20px 60px rgba(0,0,0,0.5);
+  }
+  .brand-panel{ padding:28px; display:flex; flex-direction:column; gap:18px; }
+  .form-panel{ padding:22px; }
+
+  .brand-top{ display:flex; gap:16px; align-items:center; }
+  .logo-box{ width:108px; height:108px; border-radius:12px; background:var(--glass); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .brand-title{ color:var(--accent); font-size:22px; font-weight:800; margin:0; }
+  .brand-sub{ font-size:14px; color:var(--muted); margin-top:4px; }
+
+  .bullets{ display:grid; gap:12px; margin-top:6px; }
+  .bullet{ display:flex; gap:12px; align-items:flex-start; }
+  .bullet .ico{ width:44px; height:44px; border-radius:10px; background:rgba(255,255,255,0.02); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .bullet strong{ display:block; color:#fff; font-size:15px; }
+  .bullet p{ margin:0; color:var(--muted); font-size:13px; margin-top:4px; }
+
+  .contacts{ margin-top:auto; border-top:1px dashed rgba(255,255,255,0.06); padding-top:12px; font-size:14px; display:flex; flex-direction:column; gap:8px; }
+  .contacts a{ color:var(--muted); text-decoration:none; font-weight:700; }
+  .small{ color:rgba(255,255,255,0.7); font-size:13px; }
+
+  .form-header{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:6px; }
+  .form-title{ color:var(--accent); font-weight:800; font-size:20px; margin:0; }
+  .form-sub{ font-size:13px; color:var(--muted); }
+
+  .lang-switch{ display:flex; gap:8px; flex-shrink:0; }
+  .lang-btn{ white-space:nowrap; }
+  .lang-btn{
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.06);
+    color:var(--muted);
+    padding:7px 12px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:700;
+  }
+  .lang-btn.active{ background:var(--accent); color:#021430; border-color:var(--accent); }
+
+  form{ display:grid; grid-template-columns: repeat(2,1fr); gap:12px; margin-top:12px; }
+  label{ font-size:13px; color:var(--muted); font-weight:700; display:block; margin-bottom:6px; }
+  .field{ position:relative; }
+
+  input[type="text"], input[type="tel"], select{
+    width:100%;
+    padding:12px 14px;
+    border-radius:10px;
+    border:none;
+    background: rgba(255,255,255,0.05);
+    color:var(--muted);
+    font-size:16px;
+    outline:none;
+    transition: box-shadow var(--transition), transform var(--transition);
+  }
+  input:focus, select:focus{
+    box-shadow: 0 10px 30px rgba(0,0,0,0.55), 0 0 0 3px rgba(255,210,77,0.25);
+  }
+  select option{ color:#000; }
+
+  .full{ grid-column:1 / -1; }
+
+  .left-ico{ position:absolute; left:12px; top:50%; transform:translateY(-50%); width:20px; height:20px; pointer-events:none; }
+  input.with-ico{ padding-left:44px; }
+
+  .other-input{ margin-top:8px; display:none; }
+  .hp{ position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+
+  .actions{ display:flex; gap:12px; align-items:center; margin-top:8px; }
+  .btn-primary{
+    background: linear-gradient(90deg,var(--accent),var(--accent-2));
+    color:#021430;
+    padding:14px 18px;
+    border-radius:10px;
+    border:none;
+    cursor:pointer;
+    font-weight:800;
+    font-size:15px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.35);
+  }
+  .btn-primary:disabled{ opacity:.6; cursor:wait; }
+  .btn-ghost{ background:transparent; border:1px solid rgba(255,255,255,0.1); color:var(--muted); padding:12px 14px; border-radius:10px; cursor:pointer; }
+
+  .status{ margin-top:10px; font-weight:700; color:var(--success); }
+  .status.err{ color:var(--error); }
+  .error{ color:var(--error); font-weight:700; font-size:13px; margin-top:4px; display:none; }
+  a.cta-link{ color:var(--accent) !important; }
+
+  @media(max-width:1024px){
+    .card{ grid-template-columns: 1fr; }
+    .brand-panel{ order:2; }
+    .form-panel{ order:1; }
+  }
+  @media(max-width:640px){
+    body{ padding:16px; }
+    .logo-box{ width:84px; height:84px; }
+    .form-title{ font-size:18px; }
+    form{ grid-template-columns:1fr; gap:10px; }
+  }
+</style>
+</head>
+<body>
+  <div class="card" role="main">
+    <aside class="brand-panel">
+      <div class="brand-top">
+        <div class="logo-box" aria-hidden="true">
+          <svg viewBox="0 0 320 110" xmlns="http://www.w3.org/2000/svg" width="96">
+            <text x="0" y="70" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="80" fill="#16a0ff">m</text>
+            <text x="84" y="70" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="80" fill="#556068">ax</text>
+            <text x="0" y="100" font-family="Inter, Arial, sans-serif" font-size="16" fill="#98a2b3">education abroad</text>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">MAX EDUCATION</h1>
+          <div id="brandSub" class="brand-sub"></div>
+        </div>
+      </div>
+
+      <div class="bullets">
+        <div class="bullet">
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z" stroke="#FFD24D" stroke-width="1.4"/></svg></div>
+          <div><strong data-t="b1"></strong><p data-t="b1sub"></p></div>
+        </div>
+        <div class="bullet">
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 6v6l4 2" stroke="#FFD24D" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+          <div><strong data-t="b2"></strong><p data-t="b2sub"></p></div>
+        </div>
+        <div class="bullet">
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 12h18M12 3v18" stroke="#FFD24D" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+          <div><strong data-t="b3"></strong><p data-t="b3sub"></p></div>
+        </div>
+        <div class="bullet">
+          <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2l3 7h7l-5.5 4 2 7L12 17l-6.5 3 2-7L2 9h7z" stroke="#FFD24D" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
+          <div><strong data-t="b4"></strong><p data-t="b4sub"></p></div>
+        </div>
+      </div>
+
+      <div class="contacts">
+        <div><strong data-t="cLocation"></strong> <a href="https://t.me/maxedu/558" target="_blank" rel="noopener" class="cta-link">t.me/maxedu/558</a></div>
+        <div><strong data-t="cPhone"></strong> <a href="tel:+998996387444">+998 99 638 7444</a></div>
+        <div><strong>Telegram:</strong> <a href="https://t.me/maxedu_manager" target="_blank" rel="noopener">@maxedu_manager</a></div>
+        <div class="small"><strong>Since:</strong> 2017 • <a href="https://taplink.cc/maxeducation" target="_blank" rel="noopener" class="cta-link">taplink.cc/maxeducation</a></div>
+      </div>
+    </aside>
+
+    <section class="form-panel">
+      <div class="form-header">
+        <div>
+          <div id="formTitle" class="form-title"></div>
+          <div id="formSubtitle" class="form-sub"></div>
+        </div>
+        <div class="lang-switch">
+          <button class="lang-btn active" data-lang="uz" type="button">🇺🇿 UZ</button>
+          <button class="lang-btn" data-lang="ru" type="button">🇷🇺 RU</button>
+        </div>
+      </div>
+
+      <form id="qabulForm" novalidate>
+        <div class="full field">
+          <label id="lab_name" for="name"></label>
+          <div style="position:relative;">
+            <span class="left-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zM2 22a10 10 0 0120 0" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></svg></span>
+            <input id="name" class="with-ico" type="text" autocomplete="name" maxlength="100">
+          </div>
+          <div id="err_name" class="error"></div>
+        </div>
+
+        <div class="field"><label id="lab_age" for="age"></label><select id="age"></select></div>
+        <div class="field"><label id="lab_city" for="city"></label><select id="city"></select></div>
+        <div class="field"><label id="lab_edu" for="edu"></label><select id="edu"></select></div>
+
+        <div class="field">
+          <label id="lab_cert" for="cert"></label>
+          <select id="cert"></select>
+          <input id="certOther" class="other-input" type="text" maxlength="100">
+        </div>
+
+        <div class="field">
+          <label id="lab_certLevel" for="certLevel"></label>
+          <select id="certLevel"></select>
+          <input id="certLevelOther" class="other-input" type="text" maxlength="100">
+        </div>
+
+        <div class="field">
+          <label id="lab_country" for="country"></label>
+          <select id="country"></select>
+          <input id="countryOther" class="other-input" type="text" maxlength="100">
+        </div>
+
+        <div class="field"><label id="lab_prog" for="program"></label><select id="program"></select></div>
+
+        <div class="full field">
+          <label id="lab_phone" for="phone"></label>
+          <div style="position:relative;">
+            <span class="left-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M22 16.92V20a2 2 0 01-2.18 2 19.8 19.8 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.8 19.8 0 012 4.18 2 2 0 014 2h3.09a2 2 0 012 1.72c.12.98.38 1.93.78 2.82a2 2 0 01-.45 2.11L9.91 10.9a16 16 0 006 6l1.28-1.28a2 2 0 012.11-.45c.9.4 1.84.66 2.82.78A2 2 0 0122 16.92z" stroke="#fff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <input id="phone" class="with-ico" type="tel" autocomplete="tel" maxlength="30">
+          </div>
+          <div id="err_phone" class="error"></div>
+        </div>
+
+        <!-- Скрытое поле-ловушка для спам-ботов: люди его не видят и не заполняют -->
+        <input id="website" class="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <div class="full">
+          <div class="actions">
+            <button id="sendBtn" class="btn-primary" type="submit"></button>
+            <button id="clearBtn" class="btn-ghost" type="button"></button>
+          </div>
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+          <div id="note" class="small" style="margin-top:8px"></div>
+        </div>
+      </form>
+    </section>
+  </div>
+
+<script>
+/* ========== Настройка ==========
+   Сюда вставляется адрес веб-приложения Google Apps Script (см. ИНСТРУКЦИЯ.md).
+   Ключ бота здесь НЕ хранится — он лежит только в Google Apps Script. */
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbzGz6KIPxYhNvVOKHRCMIAWfdvoe1ufLke2LqvanCEeWC4-i4Uzd1LE4V9wtGuI-tvgHw/exec";
+
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg && tg.initData) { tg.ready(); tg.expand(); }
+
+const T = {
+  uz:{
+    brandSub:"Qabul boshlash",
+    formTitle:"Qabul boshlash",
+    formSubtitle:"To'ldiring — biz 24 soat ichida bog'lanamiz",
+    send:"📩 Yuborish", sending:"Yuborilmoqda...", clear:"Tozalash",
+    success:"✅ So‘rovingiz yuborildi! Biz 24 soat ichida bog‘lanamiz.",
+    errName:"Iltimos, ism familiyangizni yozing.",
+    errPhone:"Iltimos, telefon raqamingizni to‘g‘ri yozing.",
+    errSend:"Xatolik yuz berdi. Iltimos, qayta urinib ko‘ring yoki @maxedu_manager ga yozing.",
+    note:"Yuborish orqali siz bilan bog‘lanishimizga rozilik bildirasiz.",
+    b1:"Grantlar va stipendiyalar", b1sub:"Hujjat topshirishda malakali yordam.",
+    b2:"O’qishga kirish kafolati", b2sub:"Tekshirilgan yo‘llar va to‘liq hamrohlik.",
+    b3:"Bepul konsultatsiya", b3sub:"Birinchi konsultatsiya bepul — vaziyatingizni muhokama qilamiz.",
+    b4:"8+ yillik tajriba", b4sub:"2017-yildan beri — tajriba va natijalar.",
+    cLocation:"Ofisimiz lokatsiyasi:", cPhone:"Telefon:",
+    labels:{ name:"Ism familiyangiz", age:"Yoshingiz nechida?", city:"Yashayotgan shahringiz", edu:"Oxirgi bitirgan joyingiz",
+      cert:"Sizda qaysi til sertifikati bor?", certLevel:"Til sertifikati darajasi", country:"Qaysi davlatda o‘qimoqchisiz?",
+      prog:"Qaysi dasturda?", phone:"Aktiv telefon raqamingiz" },
+    placeholders:{ name:"Ibrohim Axmedov", phone:"+998 90 123 4567", other:"Iltimos, yozing..." },
+    options:{
+      age:["Tanlang","17","18","19","20","21","22","23","24","25","26","27","28","29","30","30+"],
+      city:["Tanlang","Toshkent","Andijon","Namangan","Farg'ona","Navoiy","Samarqand","Buxoro","Jizzax","Qashqadaryo","Surxandaryo","Sirdaryo","Xorazm","Nukus"],
+      edu:["Tanlang","11 yillik maktabni","2 yillik kollejni","3 yillik kollejni","Bakalavrni","Magistraturani"],
+      cert:["Tanlang","IELTS","TOEFL","TOPIK","SEJONG SKA","BOSHQA TIL SERTIFIKATIM BOR","SERTIFIKATIM YOQ"],
+      certLevel:["Tanlang","IELTS 5.5","IELTS 6.5","IELTS 7.5+","TOPIK 1","TOPIK 2","TOPIK 3+","Boshqa (yoziladigan)","Til sertifikatim umuman yo‘q"],
+      country:["Tanlang","Janubiy Koreya","Malayziya","Boshqa (yoziladigan)"],
+      program:["Tanlang","Til kurslari","Bakalavr","Magistratura","Kasbiy Ta'lim","Foundation"]
+    }
+  },
+  ru:{
+    brandSub:"Начало приёма заявок",
+    formTitle:"Заполните заявку",
+    formSubtitle:"Заполните — мы свяжемся в течение 24 часов",
+    send:"📩 Отправить", sending:"Отправка...", clear:"Очистить",
+    success:"✅ Заявка отправлена! Мы свяжемся с вами в течение 24 часов.",
+    errName:"Пожалуйста, укажите имя и фамилию.",
+    errPhone:"Пожалуйста, укажите правильный номер телефона.",
+    errSend:"Произошла ошибка. Попробуйте ещё раз или напишите @maxedu_manager.",
+    note:"Отправляя заявку, вы соглашаетесь, что мы с вами свяжемся.",
+    b1:"Гранты и стипендии", b1sub:"Квалифицированная поддержка при подаче заявлений.",
+    b2:"Гарантия поступления", b2sub:"Проверенные пути поступления и сопровождение.",
+    b3:"Бесплатная консультация", b3sub:"Первая консультация бесплатно — обсудим вашу ситуацию.",
+    b4:"8+ лет опыта", b4sub:"С 2017 года — опыт и результаты.",
+    cLocation:"Наш офис:", cPhone:"Телефон:",
+    labels:{ name:"Имя и фамилия", age:"Ваш возраст", city:"Город проживания", edu:"Последнее место обучения",
+      cert:"Какой у вас языковой сертификат?", certLevel:"Уровень сертификата", country:"В какой стране хотите учиться?",
+      prog:"По какой программе?", phone:"Активный номер телефона" },
+    placeholders:{ name:"Ivan Ivanov", phone:"+998 90 123 4567", other:"Пожалуйста, укажите..." },
+    options:{
+      age:["Выберите","17","18","19","20","21","22","23","24","25","26","27","28","29","30","30+"],
+      city:["Выберите","Ташкент","Андижан","Наманган","Фергана","Навои","Самарканд","Бухара","Джизак","Кашкадарья","Сурхандарья","Сырдарья","Хорезм","Нукус"],
+      edu:["Выберите","11-летняя школа","2-летний колледж","3-летний колледж","Бакалавриат","Магистратура"],
+      cert:["Выберите","IELTS","TOEFL","TOPIK","SEJONG SKA","ДРУГОЙ СЕРТИФИКАТ","СЕРТИФИКАТА НЕТ"],
+      certLevel:["Выберите","IELTS 5.5","IELTS 6.5","IELTS 7.5+","TOPIK 1","TOPIK 2","TOPIK 3+","Другое (укажите)","Сертификата совсем нет"],
+      country:["Выберите","Южная Корея","Малайзия","Другое (укажите)"],
+      program:["Выберите","Языковые курсы","Бакалавриат","Магистратура","Проф. образование","Foundation"]
+    }
+  }
+};
+
+const $ = id => document.getElementById(id);
+const OTHER = { cert:"certOther", certLevel:"certLevelOther", country:"countryOther" };
+let lang = "uz";
+
+function populate(id, arr){
+  const sel = $(id);
+  sel.innerHTML = "";
+  arr.forEach((val, i) => {
+    const o = document.createElement("option");
+    o.value = i === 0 ? "" : val;
+    o.textContent = val;
+    sel.appendChild(o);
+  });
+}
+
+// Пункт «Другое / Boshqa» открывает поле для ручного ввода
+function isOther(text){
+  const s = (text || "").toLowerCase();
+  return ["boshqa","другое","другой"].some(w => s.includes(w));
+}
+
+function syncOther(id){
+  const sel = $(id), input = $(OTHER[id]);
+  const show = isOther(sel.options[sel.selectedIndex]?.text);
+  input.style.display = show ? "block" : "none";
+  if (!show) input.value = "";
+  return show;
+}
+
+function applyLang(){
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  $("brandSub").textContent = t.brandSub;
+  $("formTitle").textContent = t.formTitle;
+  $("formSubtitle").textContent = t.formSubtitle;
+  $("sendBtn").textContent = t.send;
+  $("clearBtn").textContent = t.clear;
+  $("note").textContent = t.note;
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t[el.dataset.t]);
+
+  for (const [k, v] of Object.entries(t.labels)) $("lab_" + k).textContent = v;
+  $("name").placeholder = t.placeholders.name;
+  $("phone").placeholder = t.placeholders.phone;
+  Object.values(OTHER).forEach(id => $(id).placeholder = t.placeholders.other);
+
+  ["age","city","edu","cert","certLevel","country","program"].forEach(id => populate(id, t.options[id]));
+  Object.keys(OTHER).forEach(syncOther);
+  setStatus("");
+}
+
+function setStatus(msg, isError){
+  const el = $("status");
+  el.textContent = msg || "";
+  el.classList.toggle("err", !!isError);
+}
+
+function showErr(id, msg){
+  const el = $(id);
+  el.textContent = msg || "";
+  el.style.display = msg ? "block" : "none";
+}
+
+function validate(){
+  const t = T[lang];
+  const nameOk = $("name").value.trim().length >= 2;
+  const digits = $("phone").value.replace(/\D/g, "");
+  const phoneOk = digits.length >= 9 && digits.length <= 15;
+  showErr("err_name", nameOk ? "" : t.errName);
+  showErr("err_phone", phoneOk ? "" : t.errPhone);
+  if (!nameOk) $("name").focus(); else if (!phoneOk) $("phone").focus();
+  return nameOk && phoneOk;
+}
+
+async function sendData(){
+  const t = T[lang];
+  if (!validate()) return;
+
+  const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  const payload = {
+    name: $("name").value.trim(),
+    phone: $("phone").value.trim(),
+    age: $("age").value,
+    city: $("city").value,
+    edu: $("edu").value,
+    cert: $("cert").value,
+    certOther: $("certOther").value.trim(),
+    certLevel: $("certLevel").value,
+    certLevelOther: $("certLevelOther").value.trim(),
+    country: $("country").value,
+    countryOther: $("countryOther").value.trim(),
+    program: $("program").value,
+    lang: lang,
+    tgUsername: user && user.username ? user.username : "",
+    tgId: user ? String(user.id) : "",
+    website: $("website").value
+  };
+
+  const btn = $("sendBtn");
+  btn.disabled = true;
+  btn.textContent = t.sending;
+  setStatus("");
+
+  try {
+    // text/plain — чтобы браузер не делал предварительный CORS-запрос, который Apps Script не поддерживает
+    const res = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || "send failed");
+
+    setStatus(t.success);
+    $("qabulForm").reset();
+    applyLang();
+    setStatus(t.success);
+    if (tg && tg.initData) { tg.HapticFeedback?.notificationOccurred("success"); setTimeout(() => tg.close(), 2500); }
+  } catch (err) {
+    console.error(err);
+    setStatus(t.errSend, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = t.send;
+  }
+}
+
+document.querySelectorAll(".lang-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    lang = btn.dataset.lang;
+    applyLang();
+  });
+});
+
+Object.keys(OTHER).forEach(id => {
+  $(id).addEventListener("change", () => { if (syncOther(id)) $(OTHER[id]).focus(); });
+});
+
+$("qabulForm").addEventListener("submit", e => { e.preventDefault(); sendData(); });
+$("clearBtn").addEventListener("click", () => {
+  $("qabulForm").reset(); applyLang(); showErr("err_name"); showErr("err_phone");
+});
+
+if (tg && tg.initDataUnsafe?.user?.language_code === "ru") {
+  lang = "ru";
+  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === "ru"));
+}
+applyLang();
+</script>
+</body>
+</html>
