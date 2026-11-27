@@ -472,10 +472,7 @@ $("clearBtn").addEventListener("click", () => {
   $("qabulForm").reset(); applyLang(); showErr("err_name"); showErr("err_phone");
 });
 
-if (tg && tg.initDataUnsafe?.user?.language_code === "ru") {
-  lang = "ru";
-  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === "ru"));
-}
+// Всегда открывается на узбекском; на русский переключает кнопка RU
 applyLang();
 </script>
 </body>
